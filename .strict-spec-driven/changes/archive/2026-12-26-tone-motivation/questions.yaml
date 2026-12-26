@@ -1,0 +1,49 @@
+schema: strict-spec-driven/question-list/v1
+schema_version: 1
+artifact_type: question_list
+schema_file: templates/strict-spec-driven/schemas/question-list.yaml
+change: tone-motivation
+open: []
+resolved:
+  - id: design-review-outcome
+    question: 第一步的范围与方法怎么定？
+    context: 副脑主张现在就加可选的简报字段 occasion，并升级 natural-voice 锚点；铁匠建议先不加字段、复用 voice，且升级锚点会让旧分数与新口径并存。作者问过副脑与铁匠后按综合方案拍板。
+    answer: 用户确认按建议执行：第一步只做轻量改动——升级 natural-voice 锚点（不另开指标）、default 规范包新增一条来由文风、wa-brief/wa-draft/wa-review/wa-revise 四个技能加来由引导；不加 occasion 字段，等 2 至 3 篇新稿后再评估。
+    status: resolved
+    kind: technical
+    answered_by: human
+  - id: requirement-problem
+    question: What is concretely going wrong today, and for whom?
+    context: 'Why this is asked: the change is planned against a need, and the need lives only with the requester. A "problem" here means what someone does or suffers today — not a feature that is missing. If the answer names a button, a field, a page, or an endpoint, it is a solution, and the underlying problem is still unstated. What a sufficient answer contains: who is affected, what they do today instead, and how often. Worked example: "every Monday one person spends forty minutes copying order rows into a spreadsheet to send the weekly report". What it changes: this becomes the proposal''s why, and it decides whether the change is worth making.'
+    answer: 作者用 writing-anything 写公众号文章时，即使有 tone-patterns 与 tone-density 检查，Agent 的段落仍会出现刻意制造口语感、硬凑金句与工整句式、段末总结升华；句子看不出「谁在说、什么场合、为什么说」——作者转来的微博观点把它概括为 AI 模仿人说话却忽略了人为什么要说这句话。现有检查只能抓表面句式与密度，覆盖不到来由。
+    status: resolved
+    kind: requirement
+    answered_by: human
+  - id: requirement-outcome
+    question: What observable difference proves the problem is solved?
+    context: 'Why this is asked: without a success condition, nobody can tell afterwards whether the change worked. "Observable" means someone outside the system can check it without reading the code. What a sufficient answer contains: what a person will see, or no longer have to do, once this is done. Worked example: "the report is in the manager''s inbox on Monday morning without anyone assembling it". What it changes: this becomes the delta spec''s scenarios and the acceptance evidence at review time.'
+    answer: 写前与写后都能把来由落到流程里：wa-brief 向作者问出「谁在说、什么场合、为什么现在说」并写进现有 voice；wa-draft 写前读 voice 与文风、写后逐段自查来由并删无来由句、无作者来由时不编造场景；default 规范包多一条来由文风；natural-voice 五档锚点能分出「有没有来由 + 表演感」；wa-review 与 wa-revise 交低分段落时问作者「这段是谁、为什么说」。
+    status: resolved
+    kind: requirement
+    answered_by: human
+  - id: requirement-trigger
+    question: Why now — what forced this?
+    context: 'Why this is asked: work that nothing forced is the work most often thrown away later. This question catches a request that sounds reasonable but has no real driver behind it. What a sufficient answer contains: the concrete event, deadline, incident, or cost that made this surface now, or an honest statement that nothing did. Worked example: "the report was missed last month and it was raised with the team". What it changes: a change with no trigger is a candidate for deferral, and the answer is weighed at review before archive.'
+    answer: 2026-12-26 作者转来微博 1900影剧室 的观点并问「那么要怎么加入到 wa 工具」，随后在听取副脑与铁匠意见后回复「按建议执行」。
+    status: resolved
+    kind: requirement
+    answered_by: human
+  - id: requirement-non-goals
+    question: What must explicitly not change?
+    context: 'Why this is asked: the requester knows which nearby behavior other people depend on, and the agent does not. A "non-goal" is something the change must leave alone even though it sits close to the work. What a sufficient answer contains: the behavior, setting, or output that must survive untouched, and who relies on it. Worked example: "do not change the saved filters — several people rely on their own". What it changes: these become the proposal''s unchanged_behavior items, which review checks the finished result against.'
+    answer: 不加 brief 的 occasion 字段、不改 CLI 接口与输出键；不新增评分指标、不增加 sessions；不做确定性 lint 规则；不改 Rubric 与验收门；不改已有作品正文与历史分数；wa-cli 不调用模型、不自动改写正文；短篇、长篇与 minimal 文体不受影响；来由由作者给出，Agent 不编造场景。
+    status: resolved
+    kind: requirement
+    answered_by: human
+  - id: requirement-interpretation
+    question: Which reading of the request is intended, where more than one is possible?
+    context: 'Why this is asked: a short request usually admits several readings, and building the wrong one is indistinguishable from building nothing. What a sufficient answer contains: the reading that is meant, stated plainly enough to rule the others out — or a statement that only one reading exists and what it is. Worked example: "export means the version sent to the manager, not the one I read myself". What it changes: this fixes the scope boundary before any code is written, and settles disputes about what was asked for.'
+    answer: 只做综合方案第一步：natural-voice 描述与五档锚点升级、default 规范包新增一条适用于 article 的文风条目、四个内置技能（wa-brief、wa-draft、wa-review、wa-revise）加来由引导、同步插件技能副本与 history.txt 哈希、更新测试与已有场景 ai-tone-drafting。只覆盖文章类文体 tech-blog 与 wechat-marketing。第二步的 occasion 字段不属于本次范围。
+    status: resolved
+    kind: requirement
+    answered_by: human

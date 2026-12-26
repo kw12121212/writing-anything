@@ -1,0 +1,28 @@
+schema: strict-spec-driven/task-list/v2
+schema_version: 2
+artifact_type: task_list
+schema_file: templates/strict-spec-driven/schemas/task-list.yaml
+change: tone-motivation
+sections:
+  Implementation:
+    builtin-data:
+      text: '按 genres-and-packs delta spec 更新 internal/catalog/builtin/genres/tech-blog.yaml 与 wechat-marketing.yaml 的 natural-voice 描述与五档 anchors，并在 internal/catalog/builtin/packs/default.yaml 追加第五条 applies_to: [article] 的来由文风条目。'
+      status: complete
+    skills-text:
+      text: 按 skills delta spec 更新 internal/skills/skills 下 wa-brief、wa-draft、wa-review、wa-revise 的 SKILL.md（来由追问写进 voice、wa-draft 动机自查与不编造场景、低分交作者时问「这段是谁、为什么说」）；运行 plugins/zcode-writing-viewer/scripts/stage-skills.mjs 同步插件副本；追加 internal/skills/history.txt 的新哈希。
+      status: complete
+    tests-update:
+      text: 更新 internal/cli/tone_test.go（default 文风 5 条、natural-voice 锚点含来由、四个技能的来由提示断言）、internal/resolve/resolve_test.go（5 条文风与排除数量）、internal/cli/novel_corpus_golden_test.go（articleStyle 列表）及相关入口测试。
+      status: complete
+  Testing:
+    unit-tests:
+      text: 运行受影响包的单元测试：go test ./internal/cli ./internal/resolve ./internal/skills ./internal/catalog ./internal/metrics。
+      status: complete
+    full-regression:
+      text: 运行完整回归（go vet、build、test 与覆盖率门禁）。
+      status: complete
+      command: go vet ./... && go build ./... && go test -coverprofile=coverage.out ./... && go run ./internal/tools/covercheck -min 80 -profile coverage.out
+    plugin-tests:
+      text: 运行 zcode-writing-viewer 插件测试，确认技能副本与内置技能一致。
+      status: complete
+      command: cd plugins/zcode-writing-viewer && pnpm test

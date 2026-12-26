@@ -137,6 +137,14 @@ func resolvedOf(t *testing.T, dir string) map[string]any {
 }
 
 func TestArticleToneRulesResolved(t *testing.T) {
+	wantDesc := "片段读起来像不像一个人在当面讲：有没有套路句式、书面腔和为总结而总结的句子；能不能看出这句话的来由（谁在说、为什么说）。"
+	wantAnchors := [][2]string{
+		{"通篇套路句式与书面词，像通稿或说明书，看不出谁在说、为什么说", "在数字化转型的今天，缓存不仅是性能优化的抓手，更是系统稳定的基石。"},
+		{"套路或书面词明显，刻意制造口语感或硬凑金句，句子看不出为什么存在", "缓存至关重要。首先它能降低数据库压力，其次它能提升响应速度。讲真，这波优化真的很值。"},
+		{"偶有套路或书面词，整体能读，但有些话看不出为什么说", "我们给接口加了缓存，响应时间降了一半。可见，缓存的作用不容小觑。"},
+		{"基本是直说，句子从要回答的问题里来，个别句子略显工整", "我们给接口加了缓存，响应时间从 800 毫秒降到 400 毫秒，数据库的压力也随之下降。"},
+		{"像当面讲给读者听，句子长短自然，每句都在回应问题，删掉就缺一块", "接口太慢，我加了一层缓存。800 毫秒变成 400。数据库那边也消停了。"},
+	}
 	for _, genre := range []string{"tech-blog", "wechat-marketing"} {
 		dir := t.TempDir()
 		mustRunWS(t, dir, "init", "--genre", genre)
@@ -180,8 +188,15 @@ func TestArticleToneRulesResolved(t *testing.T) {
 			}
 		}
 		scale, _ := nv["scale"].(map[string]any)
-		if nv == nil || nv["source"] != "genre:"+genre || scale["min"] != 1.0 || scale["max"] != 5.0 || len(nv["anchors"].([]any)) != 5 || nv["sessions"] != 2.0 || nv["title"] != "口吻自然" {
+		if nv == nil || nv["source"] != "genre:"+genre || scale["min"] != 1.0 || scale["max"] != 5.0 || len(nv["anchors"].([]any)) != 5 || nv["sessions"] != 2.0 || nv["title"] != "口吻自然" || nv["description"] != wantDesc {
 			t.Fatalf("%s natural-voice = %v", genre, nv)
+		}
+		anchors := nv["anchors"].([]any)
+		for i, a := range anchors {
+			m := a.(map[string]any)
+			if m["description"] != wantAnchors[i][0] || m["example"] != wantAnchors[i][1] {
+				t.Fatalf("%s natural-voice anchor %d = %v", genre, i+1, m)
+			}
 		}
 		for _, item := range r["rubric"].([]any) {
 			if strings.Contains(mustJSON(t, item), "natural-voice") {
@@ -309,10 +324,11 @@ func TestToneGuardLifecycle(t *testing.T) {
 	}
 }
 
-// genre-style-scope：default 规范包的四条文章类文风（no-genre-keeps-style、tech-blog-keeps-style、novel-excludes-article-style）。
+// genre-style-scope：default 规范包的五条文章类文风（no-genre-keeps-style、tech-blog-keeps-style、novel-excludes-article-style）。
 func TestDefaultPackArticleStyle(t *testing.T) {
 	want := []string{"结论先行，先说结果再说过程。", "用具体的事实、数据和例子代替空泛的形容词。",
-		"像当面讲给读者听，多用短句和口语，少用连接词、四字词和排比。", "直接讲事，不在段末总结或升华，不用「不是…而是」「不仅…更是」这类套路句式。"}
+		"像当面讲给读者听，多用短句和口语，少用连接词、四字词和排比。", "直接讲事，不在段末总结或升华，不用「不是…而是」「不仅…更是」这类套路句式。",
+		"每段只为回应问题、推进判断或给证据；不硬塞口语、不凑金句排比、不替读者升华，删掉不影响理解的铺垫直接删。"}
 	texts := func(v any) []string {
 		var out []string
 		for _, s := range v.([]any) {
@@ -346,7 +362,7 @@ func TestToneSkillGuidance(t *testing.T) {
 	}
 	stop := func(s string) string { _, after, _ := strings.Cut(s, "## 必须停下来问作者"); return after }
 	draft := read("wa-draft")
-	for _, s := range []string{"去 AI 腔自查", "tone-patterns", "tone-density", "brief.voice", "也不要自己写 lint-ignore", "wa-cli context", "wa-cli draft write", "wa-cli lint"} {
+	for _, s := range []string{"去 AI 腔自查", "tone-patterns", "tone-density", "brief.voice", "也不要自己写 lint-ignore", "wa-cli context", "wa-cli draft write", "wa-cli lint", "来由", "为什么说"} {
 		if !strings.Contains(draft, s) {
 			t.Errorf("wa-draft 缺少 %q", s)
 		}
@@ -370,6 +386,23 @@ func TestToneSkillGuidance(t *testing.T) {
 	revise := read("wa-revise")
 	if !strings.Contains(revise, "natural-voice") || !strings.Contains(revise, "wa-cli lint <单元> --json` 与 `wa-cli metrics compute") || !strings.Contains(stop(revise), "tone-patterns") {
 		t.Error("wa-revise 缺少按低分段落修订的说明")
+	}
+	for _, name := range []string{"wa-brief", "wa-draft", "wa-review", "wa-revise"} {
+		body := read(name)
+		if !strings.Contains(body, "来由") || !strings.Contains(stop(body), "来由") {
+			t.Errorf("%s 缺少来由引导", name)
+		}
+		if st := stop(body); !strings.Contains(st, "不要替作者编造") && !strings.Contains(st, "不得替作者编造") {
+			t.Errorf("%s 的「必须停下来问作者」缺少不得替作者编造的说明", name)
+		}
+	}
+	if !strings.Contains(draft, "谁在说") || (!strings.Contains(draft, "不得替作者编造场景") && !strings.Contains(draft, "不要替作者编造场景")) {
+		t.Error("wa-draft 缺少写前读来由或不编造场景的说明")
+	}
+	for _, name := range []string{"wa-draft", "wa-review", "wa-revise"} {
+		if !strings.Contains(read(name), "这段是谁") {
+			t.Errorf("%s 缺少向作者问清这段是谁、为什么说的说明", name)
+		}
 	}
 }
 

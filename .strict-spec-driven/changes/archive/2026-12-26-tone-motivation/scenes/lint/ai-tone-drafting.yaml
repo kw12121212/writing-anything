@@ -1,0 +1,46 @@
+schema: strict-spec-driven/delta-scene/v1
+schema_version: 1
+artifact_type: delta_scene
+schema_file: templates/strict-spec-driven/schemas/delta-scene.yaml
+target_scene: ai-tone-drafting
+operations:
+  ADDED: {}
+  MODIFIED:
+    main_flow:
+      set-voice:
+        action: 作者说明想要的口吻与来由（谁在说、什么场合、为什么现在说），Agent 运行 wa-cli brief set <unit> --voice <口吻与来由> 写入写作简报
+        covered_by:
+          - spec_id: brief
+            requirement_id: brief-voice
+          - spec_id: skills
+            requirement_id: ai-tone-skill-guidance
+      read-context:
+        action: Agent 运行 wa-cli context <unit> --json，读到 brief.voice（含来由）、norms.style 中文章类的文风条目（含来由文风），以及 norms.rules 中 formulaic-patterns 与 tone-density 的模式表、词表与阈值
+        covered_by:
+          - spec_id: context
+            requirement_id: context-voice
+          - spec_id: genres-and-packs
+            requirement_id: genre-style-scope
+          - spec_id: genres-and-packs
+            requirement_id: article-tone-rules
+      draft-write:
+        action: Agent 按口吻与来由写正文（每段只为回应问题、推进判断或给证据；作者没给来由时不编造场景），用 wa-cli draft write 写入
+        covered_by:
+          - spec_id: skills
+            requirement_id: ai-tone-skill-guidance
+      self-revise:
+        action: Agent 逐段删去没有来由或删掉不影响理解的句子，并逐项改写命中的句式与超限的密度后重新写入并再次运行 lint，不替作者写豁免
+        covered_by:
+          - spec_id: skills
+            requirement_id: ai-tone-skill-guidance
+      score:
+        action: Agent 运行 wa-cli metrics plan <unit> --json，按 sessions 为每个独立打分会话开全新会话，按 natural-voice 锚定说明（含来由与表演感）逐段打分，用 wa-cli metrics record 写入
+        covered_by:
+          - spec_id: genres-and-packs
+            requirement_id: article-natural-voice-metric
+      hand-off:
+        action: Agent 运行 wa-cli metrics show 与 wa-cli lint，把 natural-voice 低分段落（注明低分原因）与剩余 warning 交给作者，并问「这段是谁、为什么说」
+        covered_by:
+          - spec_id: skills
+            requirement_id: ai-tone-skill-guidance
+  REMOVED: {}

@@ -1,0 +1,31 @@
+schema: strict-spec-driven/change-proposal/v1
+schema_version: 1
+artifact_type: change_proposal
+schema_file: templates/strict-spec-driven/schemas/change-proposal.yaml
+change:
+  id: tone-motivation
+  status: proposed
+summary:
+  what:
+    - 文章类文体的去 AI 腔保护加入「来由」引导：wa-brief 追问作者谁在说、什么场合、为什么现在说并写进现有 voice；wa-draft 写前读口吻与来由、写后逐段自查来由并删无来由句（不得替作者编造场景）；wa-review 与 wa-revise 交低分段落时连「这段是谁、为什么说」一起问作者。
+    - default 规范包新增一条适用于 article 的文风条目；内置 tech-blog 与 wechat-marketing 文体的 natural-voice 评分指标把「有没有来由」纳入描述与五档锚点；更新受影响的测试、技能历史哈希与场景。
+  why:
+    - 作者分享微博观点：AI 味的根子是 AI 一直在模仿人怎么说话，却忽略了人为什么要说这句话；表现是刻意制造口语感、过度追求金句和工整句式、总想替观众总结和升华。现有 tone-patterns 与 tone-density 只能检测表面句式与密度，natural-voice 锚点也只评像不像口语，覆盖不到来由。
+    - 作者在 2026-12-26 咨询副脑与铁匠后确认按综合方案第一步执行：先做轻量改动，不加 brief 新字段、不增新指标、不改验收门、不做确定性 lint 规则。
+scope:
+  in:
+    - genres-and-packs：内置 default 规范包新增第五条 article 文风：每段只为回应问题、推进判断或给证据；不硬塞口语、不凑金句排比、不替读者升华，删掉不影响理解的铺垫直接删。
+    - genres-and-packs：natural-voice 的描述与五档锚点升级，覆盖来由（谁在说、为什么说）与表演感（刻意口语、硬凑金句、强行总结）。
+    - skills：wa-brief 多问来由并写进 voice；wa-draft 写前读来由、写后逐段动机自查、不编造场景；wa-review 与 wa-revise 交低分段落时问作者「这段是谁、为什么说」；同步插件捆绑的技能副本与 history.txt 哈希。
+    - 测试与场景：更新 default 文风与 natural-voice 锚点的断言，新增四个技能来由提示的断言；更新已有场景 ai-tone-drafting 的步骤；跑完整回归。
+  out:
+    - 新增写作简报字段 occasion 或任何 CLI 接口变化（等 2 至 3 篇新稿后再评估）。
+    - 新增独立 AI 评分指标或增加打分 sessions。
+    - 确定性 lint 规则（来由无法由词表判定）。
+    - 改动评分标准（Rubric）、验收门、或已有作品正文与历史分数。
+unchanged_behavior:
+  - wa-cli 命令、--json 输出键与退出码不变；不新增简报字段，不调用模型，不自动改写正文。
+  - natural-voice 仍是 1 到 5 分、sessions 为 2、非阻塞、不进 Rubric 与 accept 阻塞项。
+  - tone-patterns、tone-density、ai-cliche 规则及现有 error 与 warning 行为不变。
+  - short-story、novel 与 minimal 文体不继承文章类文风、不声明 natural-voice，行为不变。
+  - 已有作品的正文与产物不变；旧分数不追溯；voice 仍是可选，作者没给就留空，不替作者编造。

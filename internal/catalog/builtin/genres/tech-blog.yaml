@@ -142,23 +142,23 @@ rubric:
 scored_metrics:
   - id: natural-voice
     title: 口吻自然
-    description: 片段读起来像不像一个人在当面讲：有没有套路句式、书面腔和为总结而总结的句子。
+    description: 片段读起来像不像一个人在当面讲：有没有套路句式、书面腔和为总结而总结的句子；能不能看出这句话的来由（谁在说、为什么说）。
     scale: {min: 1, max: 5}
     sessions: 2
     anchors:
       - score: 1
-        description: 通篇套路句式与书面词，像通稿或说明书
+        description: 通篇套路句式与书面词，像通稿或说明书，看不出谁在说、为什么说
         example: 在数字化转型的今天，缓存不仅是性能优化的抓手，更是系统稳定的基石。
       - score: 2
-        description: 套路或书面词明显，偶有具体内容
-        example: 缓存至关重要。首先它能降低数据库压力，其次它能提升响应速度。
+        description: 套路或书面词明显，刻意制造口语感或硬凑金句，句子看不出为什么存在
+        example: 缓存至关重要。首先它能降低数据库压力，其次它能提升响应速度。讲真，这波优化真的很值。
       - score: 3
-        description: 偶有套路或书面词，整体能读
+        description: 偶有套路或书面词，整体能读，但有些话看不出为什么说
         example: 我们给接口加了缓存，响应时间降了一半。可见，缓存的作用不容小觑。
       - score: 4
-        description: 基本是直说，个别句子略显工整
+        description: 基本是直说，句子从要回答的问题里来，个别句子略显工整
         example: 我们给接口加了缓存，响应时间从 800 毫秒降到 400 毫秒，数据库的压力也随之下降。
       - score: 5
-        description: 像当面讲给读者听，句子长短自然，没有套路
+        description: 像当面讲给读者听，句子长短自然，每句都在回应问题，删掉就缺一块
         example: 接口太慢，我加了一层缓存。800 毫秒变成 400。数据库那边也消停了。
 context_budget: 16000

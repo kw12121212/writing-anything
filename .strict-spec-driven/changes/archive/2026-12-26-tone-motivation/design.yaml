@@ -1,0 +1,40 @@
+schema: strict-spec-driven/change-design/v1
+schema_version: 1
+artifact_type: change_design
+schema_file: templates/strict-spec-driven/schemas/change-design.yaml
+change: tone-motivation
+approach:
+  - 在不改 CLI 接口的前提下，把「来由」加进 article 类文体的引导与评分：来由由作者给出，写进现有 brief.voice 自由文本；wa-draft 写前读 voice 与 norms.style、写后逐段动机自查；default 规范包新增一条具体文风；natural-voice 的描述与五档锚点升级为「有没有来由 + 表演感」。wa-review 与 wa-revise 交低分段落时把「这段是谁、为什么说」一起问作者。同步更新测试、技能副本、history.txt 与已有场景 ai-tone-drafting。
+decisions:
+  reuse-voice-not-new-field:
+    decision: 不新增写作简报字段 occasion，来由由 wa-brief 追问作者并写入现有 voice 自由文本；等 2 至 3 篇新稿观察 voice 留空率后再评估是否新增字段。
+    rationale: brief Schema 设 additionalProperties:false，新增字段会让旧版 wa-cli 读到含 occasion 的 brief 校验失败（铁匠指出需同时改 Schema、CLI、ctxpack、技能、测试与 golden，约 4 至 6 小时）；先用现有 voice 与技能引导覆盖，代价最小。
+  upgrade-natural-voice-anchors:
+    decision: 升级 natural-voice 的描述与五档锚点，把「有没有来由（谁在说、为什么说）」与表演感（刻意口语、硬凑金句、强行总结）写进评分说明；不另开新指标、不改 sessions。
+    rationale: 另开指标会把每次独立打分从 2 个会话翻到 4 个，且来由与表演腔高度相关（副脑）；现有作品全部为 done、没有在途单元，旧分数不追溯即可（铁匠指出的风险已确认可接受）。
+  concrete-article-style-entry:
+    decision: default 规范包新增第五条 article 文风：每段只为回应问题、推进判断或给证据；不硬塞口语、不凑金句排比、不替读者升华，删掉不影响理解的铺垫直接删。
+    rationale: 初稿的「答不出非说不可就删」太虚、容易诱使 Agent 编造「有朋友问我」；改成可检查的动作清单（副脑），且只作用于 article 类别，小说类文体被排除。
+  no-deterministic-motivation-rule:
+    decision: 不新增确定性 lint 规则。
+    rationale: 来由是语义问题，词表与句式检测只能抓表面信号（感叹号、问句、连接词），误报一多会被忽略（副脑与铁匠一致）；沿用现有 warning 级句式与密度规则加 AI 评分指标的分工。
+  skill-guidance-and-no-fabrication:
+    decision: wa-brief 追问来由并写进 voice；wa-draft 写前读 voice 与 norms.style、写后逐段自问「这段是谁、什么场合、为什么说」并删无来由句，没有作者来由时不得替作者编造场景；wa-review 与 wa-revise 交 natural-voice 低分段落时连同「这段是谁、为什么说」一起问作者。
+    rationale: 来由只能由作者提供；技能只说明何时调用哪些命令与何时停下来问作者，不实现业务逻辑，并保持 builtin-skills 的命令存在性检查通过（技术标准 go-project-structure 的 skill-command-paths-reachable）。
+  scene-delta-ai-tone-drafting:
+    decision: 以 MODIFIED 更新已有场景 ai-tone-drafting 的 set-voice、read-context、draft-write、score、hand-off 步骤，覆盖来由引导；不新建场景。
+    rationale: 该场景已描述文章类草稿的去 AI 腔起草与审稿流程，来由是同一批步骤的补充；新建场景会造成同一流程两份维护。
+alternatives:
+  - option: 新增可选的写作简报字段 occasion，把来由从 voice 中独立出来
+    reason: 要同时改 brief Schema、CLI、ctxpack、技能、测试与 golden，且旧版 wa-cli 读到含 occasion 的 brief 会因 additionalProperties:false 校验失败；先复用 voice，等新稿验证需求后再开。
+  - option: 另开一个独立的 scored metric（如 grounded-voice）
+    reason: 每次审稿的独立打分会话从 2 翻到 4，且来由与表演感强相关，拆开打分增加分歧与成本。
+  - option: 新增确定性 lint 规则检测来由
+    reason: 来由无法由词表或句式判定，只能抓表面信号，误报会稀释现有 warning 的信任。
+risks:
+  - 旧的 natural-voice 分数与新锚点口径并存（分数只按正文哈希判过期）；旧分数不追溯，作为历史参考，新评分按新锚点。
+  - 测试锁死四条文风与部分技能文本（tone_test.go、resolve_test.go、novel_corpus_golden_test.go），漏改会红。
+  - 两处技能副本需同步并登记 history.txt 哈希，否则技能安装测试或插件一致性检查失败。
+  - 技能文本只影响之后的会话，在途新稿下一轮才生效。
+  - 来由混写在 voice 里，字段可能变长、与口吻定义略有重叠；如留空率高，第二步再加 occasion。
+  - 新锚点未经人写样本标定，打分模型对「有来由」的理解可能不一致，低分段落仍交作者决定。
